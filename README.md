@@ -44,3 +44,27 @@ Sherlock Holmes se puede señura á no fuerte que fezo que hientro cara de la ev
 ```
 
 Con 0.3 se queda en bucle con la casa de la casa y con 1.2 se inventa las palabras.
+
+## qué hay dentro
+
+Esto era lo que más curiosidad me daba. neuronas.py pasa el texto letra a letra, guarda las 320 celdas de la LSTM y busca si alguna sigue algo reconocible. La neurona la elijo con la parte de train y luego miro si la correlación aguanta en validación:
+
+```
+posicion en la palabra       neurona 197   train 0.71   val 0.71
+ultima letra de la palabra   neurona 207   train 0.59   val 0.59
+avance en la frase           neurona 271   train 0.63   val 0.68
+acotacion entre rayas        neurona  93   train 0.11   val 0.06
+pregunta                     neurona 224   train 0.15   val 0.13
+```
+
+Las tres primeras sí. Hay una neurona que básicamente cuenta por qué letra de la palabra va, sin que nadie le haya dicho qué es una palabra. Las dos últimas no salen, no hay ninguna que se entere de los diálogos ni de las preguntas.
+
+![neuronas](img/neuronas.png)
+
+Marrón es activación positiva y verde negativa. El texto es de validación.
+
+El último panel es la sorpresa, lo que le cuesta cada letra. La primera de cada palabra le cuesta 4,1 bits de media y el resto 2,0, que tiene sentido porque una vez empezada la palabra es más fácil seguir.
+
+En letras.py hay un PCA de los pesos de la capa de salida. Separa sola las mayúsculas, los signos y las minúsculas:
+
+![letras](img/letras.png)
