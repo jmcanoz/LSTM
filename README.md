@@ -68,3 +68,19 @@ El último panel es la sorpresa, lo que le cuesta cada letra. La primera de cada
 En letras.py hay un PCA de los pesos de la capa de salida. Separa sola las mayúsculas, los signos y las minúsculas:
 
 ![letras](img/letras.png)
+
+## personajes
+
+Esto ya no tiene que ver con la red. personajes.py cuenta quién aparece cerca de quién, en ventanas de 400 caracteres, y en qué parte del relato:
+
+![personajes](img/personajes.png)
+
+![menciones](img/menciones.png)
+
+Lo más fuerte es Holmes con el rey. Watson casi no sale porque es el que narra.
+
+## cosas pendientes
+
+- probar con más texto, todas las aventuras. Con un solo relato memoriza enseguida
+- un GRU o un transformer pequeño para comparar
+- mirar más neuronas, solo he buscado cinco cosas
