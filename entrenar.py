@@ -1,8 +1,10 @@
 # LSTM a nivel de caracter con el relato de Sherlock Holmes
 # le doy 96 letras y tiene que predecir la siguiente de cada una
+import json
 import math
 import torch
 import torch.nn as nn
+import matplotlib.pyplot as plt
 from modelo import CharLSTM, cargar_texto
 
 torch.manual_seed(0)
@@ -32,9 +34,35 @@ def bits(d):
     return b
 
 
+def escribir(n=200, temp=0.7):
+    # genera n letras empezando por "Sherlock Holmes "
+    g = torch.Generator().manual_seed(1)
+    red.eval()
+    frase = "Sherlock Holmes "
+    with torch.no_grad():
+        salida, estado = red(torch.tensor([[a_num[c] for c in frase]]))
+        for _ in range(n):
+            p = torch.softmax(salida[0, -1] / temp, 0)
+            i = torch.multinomial(p, 1, generator=g).item()
+            frase += letras[i]
+            salida, estado = red(torch.tensor([[i]]), estado)
+    red.train()
+    return frase
+
+
+historial = []
+mejor = 99
+muestras = open("muestras.txt", "w", encoding="utf-8")
 for paso in range(PASOS + 1):
-    if paso % 200 == 0:
-        print(paso, "train %.3f" % bits(ent[:6000]), "val %.3f" % bits(val))
+    if paso % 50 == 0:
+        t, v = bits(ent[:6000]), bits(val)
+        historial.append([paso, t, v])
+        if v < mejor:   # me quedo con el que mejor va en validacion
+            mejor = v
+            torch.save(red.state_dict(), "modelo.pt")
+    if paso in (50, 100, 200) or paso % 400 == 0:
+        print(paso, "train %.3f" % t, "val %.3f" % v)
+        muestras.write("--- paso %d ---\n%s\n\n" % (paso, escribir()))
     if paso == PASOS:
         break
     ix = torch.randint(0, len(ent) - LARGO - 1, (LOTE,))
@@ -47,5 +75,17 @@ for paso in range(PASOS + 1):
     nn.utils.clip_grad_norm_(red.parameters(), 1.0)
     opt.step()
     sched.step()
+muestras.close()
+print("mejor val: %.3f bits por letra" % mejor)
+json.dump(historial, open("perdidas.json", "w"))
 
-torch.save(red.state_dict(), "modelo.pt")
+pasos = [h[0] for h in historial]
+plt.figure(figsize=(7, 4))
+plt.plot(pasos, [h[1] for h in historial], "--", label="train")
+plt.plot(pasos, [h[2] for h in historial], label="validacion")
+plt.ylim(1.5, 5)
+plt.xlabel("paso")
+plt.ylabel("bits por letra")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.savefig("img/curva.png", dpi=120, bbox_inches="tight")
