@@ -17,6 +17,8 @@ Unos 4 minutos en CPU. El 90% del texto es para entrenar y el final del relato p
 
 Se queda en 2,26 bits por letra en validación, empezando en 6,3 que es no saber nada con 78 símbolos. En train sigue bajando, así que a partir de cierto punto se lo está aprendiendo de memoria.
 
+Para tener con qué comparar está ngramas.py, que solo cuenta qué letra viene después de las anteriores. Con 4-gramas salen 2,79 bits, la LSTM lo mejora.
+
 ## lo que escribe
 
 En muestras.txt está lo que va generando mientras entrena, siempre empezando por Sherlock Holmes:
